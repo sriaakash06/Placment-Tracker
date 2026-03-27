@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Aakash's 30-Day Placement Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0f;font-family:'Segoe UI',system-ui,sans-serif;color:#e8e8f0;min-height:100vh;padding-bottom:60px}
+.header{background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);padding:28px 20px 20px;border-bottom:1px solid #1e3a5f;position:sticky;top:0;z-index:10}
+.header-inner{max-width:640px;margin:0 auto}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.badge{font-size:10px;letter-spacing:3px;color:#4fc3f7;font-weight:700;margin-bottom:4px}
+h1{font-size:20px;font-weight:800;color:#fff;line-height:1.2}
+.pct-box{background:rgba(79,195,247,0.1);border:1px solid #4fc3f7;border-radius:12px;padding:10px 14px;text-align:center;min-width:68px}
+.pct-num{font-size:26px;font-weight:900;color:#4fc3f7;line-height:1}
+.pct-sub{font-size:10px;color:#90caf9;margin-top:2px}
+.bar-bg{background:#1a1a2e;border-radius:999px;height:8px;overflow:hidden;margin-bottom:10px}
+.bar-fill{height:100%;background:linear-gradient(90deg,#4fc3f7,#7c4dff);border-radius:999px;transition:width 0.5s ease}
+.quote{font-size:11px;color:#90caf9;font-style:italic}
+.tabs{display:flex;gap:8px;padding:14px 0 6px;overflow-x:auto;scrollbar-width:none;max-width:640px;margin:0 auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:rgba(255,255,255,0.06);color:#90caf9;border:none;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all 0.2s}
+.tab.active{background:linear-gradient(135deg,#4fc3f7,#7c4dff);color:#fff}
+.legend{display:flex;gap:14px;font-size:11px;color:#607d8b;padding:6px 0 14px;max-width:640px;margin:0 auto;flex-wrap:wrap}
+.container{max-width:640px;margin:0 auto;padding:0 16px}
+.day-card{border-radius:14px;margin-bottom:10px;overflow:hidden;transition:all 0.2s;border:1px solid #1a1a2e}
+.done-card{background:rgba(76,175,80,0.08);border-color:#2e7d32}
+.today-card{background:rgba(79,195,247,0.08);border-color:#1565c0}
+.normal-card{background:rgba(255,255,255,0.04)}
+.day-header{display:flex;align-items:center;padding:14px 16px;cursor:pointer;gap:12px}
+.day-num{width:36px;height:36px;border-radius:10px;background:#1a1a2e;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+.done-num{background:#2e7d32}
+.today-num{background:#1565c0;border:2px solid #4fc3f7}
+.day-info{flex:1;min-width:0}
+.day-title{font-size:13px;font-weight:700;color:#e0e0e0}
+.today-title{color:#4fc3f7}
+.today-badge{font-size:10px;background:#1565c0;border-radius:4px;padding:1px 6px;margin-right:6px;color:#90caf9}
+.day-sub{font-size:11px;color:#607d8b;margin-top:2px}
+.dots{display:flex;gap:4px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;transition:all 0.2s}
+.arrow{color:#607d8b;font-size:12px;margin-left:4px}
+.day-body{padding:0 16px 14px;border-top:1px solid #1a1a2e;display:none}
+.day-body.open{display:block}
+.task-row{display:flex;align-items:flex-start;gap:12px;padding:11px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.04)}
+.task-row:last-child{border-bottom:none}
+.checkbox{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all 0.2s;font-size:14px;font-weight:700}
+.task-label{font-size:12px;font-weight:700;margin-bottom:2px}
+.task-detail{font-size:12px;color:#b0bec5;line-height:1.5}
+.checked-detail{color:#607d8b !important;text-decoration:line-through}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div>
+        <div class="badge">AAKASH'S</div>
+        <h1>30-Day Placement<br>Roadmap 🚀</h1>
+      </div>
+      <div class="pct-box">
+        <div class="pct-num" id="pctNum">0%</div>
+        <div class="pct-sub" id="pctSub">0/30 Days</div>
+      </div>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+    <div class="quote" id="quoteText">💬 Consistency beats talent. Keep going, Aakash! 🔥</div>
+  </div>
+</div>
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('all',this)">All Days</button>
+    <button class="tab" id="todayBtn" onclick="setTab('today',this)">Today ⚡</button>
+    <button class="tab" onclick="setTab('pending',this)">⏳ Pending</button>
+    <button class="tab" onclick="setTab('done',this)">✅ Done</button>
+  </div>
+  <div class="legend">
+    <span>☕ Java/DSA</span><span>🌿 MERN</span><span>🧮 Aptitude</span>
+  </div>
+  <div id="dayList"></div>
+</div>
+<script>
+const PLAN=[
+{day:1,aptTag:"1/2",aptitude:"Number System — Theory + Formulas",dsa:"Java Basics: Variables, Data Types, Loops, Conditions, Switch",dsaTopic:"Java Syntax",mern:"React: What is React? JSX, Functional Components, Props"},
+{day:2,aptTag:"2/2",aptitude:"Number System — Practice Problems (20 Qs)",dsa:"Java: Arrays — declare, traverse, sort, search, 2D arrays",dsaTopic:"Java Arrays",mern:"React: useState Hook — counter, toggle, input binding"},
+{day:3,aptTag:"1/2",aptitude:"Percentage — Theory + Formulas",dsa:"Java: Strings — charAt, substring, split, replace, StringBuilder",dsaTopic:"Java Strings",mern:"React: useEffect Hook — fetch data, lifecycle, cleanup"},
+{day:4,aptTag:"2/2",aptitude:"Percentage — Practice Problems (20 Qs)",dsa:"Java: HashMap, HashSet, ArrayList — CRUD + iteration",dsaTopic:"Java Collections",mern:"React: Forms — controlled inputs, onChange, onSubmit, validation"},
+{day:5,aptTag:"1/2",aptitude:"Profit & Loss — Theory + Formulas",dsa:"Java OOPs: Class, Object, Constructor, this, static",dsaTopic:"Java OOPs",mern:"React Router DOM: BrowserRouter, Route, Link, useNavigate, useParams"},
+{day:6,aptTag:"2/2",aptitude:"Profit & Loss — Practice Problems (20 Qs)",dsa:"Java OOPs: Inheritance, Polymorphism, Interface, Abstract class",dsaTopic:"Java OOPs Advanced",mern:"React: Context API — createContext, Provider, useContext, global state"},
+{day:7,aptTag:"1/2",aptitude:"Time & Work — Theory + Formulas",dsa:"DSA: Two Sum, Maximum Subarray (Kadane's Algorithm)",dsaTopic:"Arrays DSA",mern:"MongoDB: Install, Compass setup, Create DB, Collections, insert/find"},
+{day:8,aptTag:"2/2",aptitude:"Time & Work — Practice Problems (20 Qs)",dsa:"DSA: Best Time to Buy/Sell Stock, Contains Duplicate, Move Zeroes",dsaTopic:"Arrays DSA",mern:"MongoDB + Mongoose: Schema, Model, Validation, connect to Node"},
+{day:9,aptTag:"1/2",aptitude:"Speed & Distance — Theory + Formulas",dsa:"DSA: Valid Anagram, Reverse String, Longest Common Prefix",dsaTopic:"Strings DSA",mern:"Express: Setup server, Router, GET/POST/PUT/DELETE routes"},
+{day:10,aptTag:"2/2",aptitude:"Speed & Distance — Practice Problems (20 Qs)",dsa:"DSA: Group Anagrams (HashMap), Two Sum HashMap approach",dsaTopic:"HashMap DSA",mern:"Express: Middleware — express.json, cors, custom, error handler"},
+{day:11,aptTag:"1/2",aptitude:"Ratio & Proportion — Theory + Formulas",dsa:"DSA: Fibonacci (Memoization), Climbing Stairs, Power(x,n)",dsaTopic:"Recursion & Memo",mern:"Express + MongoDB: Full CRUD API — GET/POST/PUT/DELETE with Mongoose"},
+{day:12,aptTag:"2/2",aptitude:"Ratio & Proportion — Practice Problems (20 Qs)",dsa:"DSA: Reverse LinkedList, Detect Cycle (Floyd's), Merge 2 Sorted Lists",dsaTopic:"LinkedList",mern:"Express: JWT Auth — bcrypt hash, register, login, token generation"},
+{day:13,aptTag:"1/2",aptitude:"Number Series — Theory + Patterns",dsa:"DSA: Valid Parentheses, Min Stack, Implement Queue using Stack",dsaTopic:"Stack & Queue",mern:"Express: JWT Middleware — verifyToken, protect routes, 401 handling"},
+{day:14,aptTag:"2/2",aptitude:"Number Series — Practice Problems (20 Qs)",dsa:"DSA: Binary Search, Search in Rotated Sorted Array, Find Peak Element",dsaTopic:"Binary Search",mern:"React + Express: Connect frontend to backend — axios, fetch, CORS fix, .env"},
+{day:15,aptTag:"1/2",aptitude:"Coding-Decoding — Theory + Logic",dsa:"DSA: Inorder, Preorder, Postorder Tree Traversal (recursive + iterative)",dsaTopic:"Trees Basics",mern:"React: Protected Routes — auth check, redirect, PrivateRoute wrapper"},
+{day:16,aptTag:"2/2",aptitude:"Coding-Decoding — Practice Problems (20 Qs)",dsa:"DSA: Height of Tree, Level Order Traversal (BFS), Validate BST",dsaTopic:"Trees BFS/BST",mern:"React: useReducer — complex state, dispatch actions, combine with Context"},
+{day:17,aptTag:"1/2",aptitude:"Blood Relations — Theory + Types",dsa:"DSA: Bubble, Selection, Insertion Sort (code from scratch)",dsaTopic:"Sorting",mern:"Custom Hooks: useFetch, useAuth, useLocalStorage — build and use"},
+{day:18,aptTag:"2/2",aptitude:"Blood Relations — Practice Problems (20 Qs)",dsa:"DSA: Merge Sort, Quick Sort (code + explain time complexity)",dsaTopic:"Sorting Advanced",mern:"Mini Project: Full Stack Todo App — React + Express + MongoDB + JWT"},
+{day:19,aptTag:"1/2",aptitude:"Direction Sense — Theory + Practice",dsa:"DSA: Number of Islands (DFS), Flood Fill, Connected Components",dsaTopic:"Graph DFS/BFS",mern:"Mini Project: Add JWT Auth to Todo App (protected routes + login page)"},
+{day:20,aptTag:"2/2",aptitude:"Direction Sense — Mock Questions (20 Qs)",dsa:"DSA: Course Schedule (Topological Sort), Clone Graph",dsaTopic:"Graph Advanced",mern:"Deploy: React → Vercel, Express → Render, MongoDB → Atlas (cloud free)"},
+{day:21,aptTag:"1/2",aptitude:"Averages & Mixtures — Theory + Formulas",dsa:"DSA: Coin Change (DP), Longest Common Subsequence",dsaTopic:"Dynamic Programming",mern:"MongoDB: Aggregation Pipeline — $match, $group, $sort, $lookup, $project"},
+{day:22,aptTag:"2/2",aptitude:"Averages & Mixtures — Practice Problems (20 Qs)",dsa:"DSA: 0/1 Knapsack, Longest Increasing Subsequence",dsaTopic:"DP Advanced",mern:"React: Performance — React.memo, useMemo, useCallback, code splitting"},
+{day:23,aptTag:"1/2",aptitude:"Pipes & Cisterns — Theory + Formulas",dsa:"DSA: Sliding Window — Max in Subarray, Longest Substring No Repeat",dsaTopic:"Sliding Window",mern:"React: Error Boundaries, Suspense, loading skeletons, toast notifications"},
+{day:24,aptTag:"2/2",aptitude:"Pipes & Cisterns — Practice Problems (20 Qs)",dsa:"DSA: Two Pointers — 3Sum, Container With Most Water, Remove Duplicates",dsaTopic:"Two Pointers",mern:"System Design Basics: REST vs GraphQL, SQL vs NoSQL, Caching, Scaling"},
+{day:25,aptTag:"1/2",aptitude:"Permutation & Combination — Theory",dsa:"DSA: Heap — Kth Largest Element, Top K Frequent Elements, Merge K Lists",dsaTopic:"Heap / Priority Queue",mern:"Interview Prep: Explain REST API, HTTP methods, Status codes, CORS, HTTPS"},
+{day:26,aptTag:"2/2",aptitude:"Permutation & Combination — Practice (20 Qs)",dsa:"DSA: Merge Intervals, Meeting Rooms, Jump Game (Greedy)",dsaTopic:"Greedy & Intervals",mern:"Interview Prep: Explain Zara AI — problem statement, tech stack, challenges, future scope"},
+{day:27,aptTag:"1/2",aptitude:"Probability — Theory + Formulas",dsa:"REVISION: Arrays + Strings + HashMap + LinkedList — 5 problems each",dsaTopic:"REVISION Week",mern:"REVISION: React Hooks + Express routes + MongoDB CRUD — quick recap"},
+{day:28,aptTag:"2/2",aptitude:"Probability — Practice Problems (20 Qs)",dsa:"REVISION: Trees + Graph + DP + Sorting — 3 problems each",dsaTopic:"REVISION Week",mern:"REVISION: JWT Auth flow + Protected Routes + Deploy steps"},
+{day:29,aptTag:"Mock",aptitude:"Full Aptitude Mock Test 1 (30 Qs, 30 mins)",dsa:"Mock DSA: 5 LeetCode Easy-Medium (timed 90 mins, write solutions)",dsaTopic:"FULL MOCK",mern:"Mock MERN: Build simple CRUD app from scratch in 2 hours"},
+{day:30,aptTag:"Final",aptitude:"Full Aptitude Mock Test 2 + HR Questions Practice",dsa:"Final Interview Simulation: DSA + explain time & space complexity",dsaTopic:"FINAL DAY 🎯",mern:"Final: Record yourself explaining Zara AI project in 5 mins + HR prep"},
+];
+const QUOTES=["Consistency beats talent. Keep going, Aakash! 🔥","SIH Finalist → Placement secured. Trust the process.","Every line of code brings you closer to that offer letter 💼","Zara AI is your superpower — own it in every interview!","Hard work in silence, let the offer letter make the noise."];
+const KEY="placement_tracker_v3";
+let progress={},tab="all";
+try{const s=localStorage.getItem(KEY);if(s)progress=JSON.parse(s);}catch{}
+const start=new Date("2026-03-27"),now=new Date();
+const curDay=Math.max(1,Math.min(30,Math.floor((now-start)/(864e5))+1));
+document.getElementById("todayBtn").textContent=`Day ${curDay} ⚡`;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(progress));}catch{}}
+function chk(d,f){return !!progress[d+"_"+f];}
+function full(d){return chk(d.day,"dsa")&&chk(d.day,"mern")&&chk(d.day,"aptitude");}
+function stats(){
+  const n=PLAN.filter(d=>full(d)).length,p=Math.round(n/30*100);
+  document.getElementById("pctNum").textContent=p+"%";
+  document.getElementById("pctSub").textContent=n+"/30 Days";
+  document.getElementById("barFill").style.width=p+"%";
+  document.getElementById("quoteText").textContent="💬 "+QUOTES[Math.floor(n/6)%QUOTES.length];
+}
+function tog(day,field){progress[day+"_"+field]=!progress[day+"_"+field];save();stats();render();}
+function setTab(t,b){tab=t;document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");render();}
+function render(){
+  let list=PLAN;
+  if(tab==="today")list=PLAN.filter(d=>d.day===curDay);
+  else if(tab==="done")list=PLAN.filter(d=>full(d));
+  else if(tab==="pending")list=PLAN.filter(d=>!full(d));
+  const el=document.getElementById("dayList");el.innerHTML="";
+  list.forEach(d=>{
+    const done=full(d),isToday=d.day===curDay;
+    const dd=chk(d.day,"dsa"),dm=chk(d.day,"mern"),da=chk(d.day,"aptitude");
+    const dot=(c,col)=>`<div class="dot" style="background:${c?col:"#1a1a2e"};border:1.5px solid ${col}"></div>`;
+    const card=document.createElement("div");
+    card.className="day-card "+(done?"done-card":isToday?"today-card":"normal-card");
+    card.innerHTML=`
+      <div class="day-header" onclick="toggleCard(${d.day})">
+        <div class="day-num ${done?"done-num":isToday?"today-num":""}">${done?"✓":d.day}</div>
+        <div class="day-info">
+          <div class="day-title ${isToday?"today-title":""}">${isToday?'<span class="today-badge">TODAY</span>':""}Day ${d.day} — ${d.dsaTopic}</div>
+          <div class="day-sub">🧮 ${d.aptitude.split("—")[0].trim()} <span style="color:#4fc3f7;font-size:10px">[${d.aptTag}]</span></div>
+        </div>
+        <div class="dots">${dot(dd,"#ff9800")}${dot(dm,"#4fc3f7")}${dot(da,"#66bb6a")}</div>
+        <span class="arrow" id="ar${d.day}">▼</span>
+      </div>
+      <div class="day-body" id="bd${d.day}">
+        ${row(d.day,"dsa","☕","Java / DSA",d.dsa,"#ff9800",dd)}
+        ${row(d.day,"mern","🌿","MERN Stack",d.mern,"#4fc3f7",dm)}
+        ${row(d.day,"aptitude","🧮","Aptitude",d.aptitude,"#66bb6a",da)}
+      </div>`;
+    el.appendChild(card);
+    if(isToday){document.getElementById("bd"+d.day).classList.add("open");document.getElementById("ar"+d.day).textContent="▲";}
+  });
+}
+function row(day,field,emoji,label,detail,color,checked){
+  return `<div class="task-row" onclick="tog(${day},'${field}')">
+    <div class="checkbox" style="border:2px solid ${color};background:${checked?color:"transparent"};color:#fff">${checked?"✓":""}</div>
+    <div style="flex:1"><div class="task-label" style="color:${color}">${emoji} ${label}</div>
+    <div class="task-detail ${checked?"checked-detail":""}">${detail}</div></div></div>`;
+}
+function toggleCard(day){
+  const b=document.getElementById("bd"+day),a=document.getElementById("ar"+day),o=b.classList.contains("open");
+  b.classList.toggle("open",!o);a.textContent=o?"▼":"▲";
+}
+stats();render();
+</script>
+</body>
+</html>
